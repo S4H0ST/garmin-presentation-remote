@@ -82,7 +82,3 @@ The watch app id in `watch-app/manifest.xml` must match `WATCH_APP_ID` in the ph
 - The relay has **no password**: use it only on a network you trust.
 - Keep the phone app open while presenting.
 - The watch cannot act as a plain Bluetooth clicker, because Connect IQ apps cannot scan or connect to other Bluetooth devices.
-
-## Disclaimer
-
-Independent hobby project, not affiliated with Garmin. Garmin, Forerunner and Connect IQ are trademarks of Garmin Ltd.
