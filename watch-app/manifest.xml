@@ -1,0 +1,28 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application
+        id="c8a9d4bd586856f61fa445537c581a31"
+        type="watch-app"
+        name="@Strings.AppName"
+        entry="SlideRemoteApp"
+        launcherIcon="@Drawables.LauncherIcon"
+        minSdkVersion="3.2.0">
+
+        <!-- This 32-hex-character id must match WATCH_APP_ID in the Android
+             companion (phone-companion/.../MainActivity.kt) exactly. -->
+
+        <iq:products>
+            <!-- Forerunner 165. For the Music variant, install its device
+                 in the Connect IQ SDK Manager and add:
+                 <iq:product id="fr165m"/> -->
+            <iq:product id="fr165"/>
+        </iq:products>
+
+        <iq:permissions>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

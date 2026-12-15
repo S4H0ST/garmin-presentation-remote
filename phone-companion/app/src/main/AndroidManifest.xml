@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only needed to send commands to the relay on the PC. The watch link
+         goes through Garmin Connect Mobile, which holds the Bluetooth
+         permissions, so this app needs none. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- The relay on the PC speaks plain HTTP on the local network, which
+         Android blocks by default for apps targeting API 28+. -->
+    <application
+        android:allowBackup="false"
+        android:label="SlideRemote"
+        android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.DeviceDefault">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

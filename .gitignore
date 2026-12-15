@@ -1,0 +1,24 @@
+# Connect IQ build output and signing keys
+watch-app/bin/
+*.prg
+*.der
+*.pem
+*.iq
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
