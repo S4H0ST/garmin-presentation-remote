@@ -11,12 +11,7 @@ Press a button on your wrist and the slide changes on your PC. It works with Pow
 
 The watch cannot talk to a PC directly, so the phone sits in the middle.
 
-```mermaid
-flowchart LR
-    W["Garmin watch"] -- "Bluetooth" --> P["Android phone"]
-    P -- "Wi-Fi" --> R["PC relay"]
-    R -- "Key press" --> S["Your presentation"]
-```
+![Architecture](docs/images/architecture.svg)
 
 | Part | Folder | Built with |
 |---|---|---|
