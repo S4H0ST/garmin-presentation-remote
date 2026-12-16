@@ -1,11 +1,13 @@
+<p align="center">
+  <img src="docs/images/logo.png" alt="Garmin Presentation Remote logo" width="120">
+</p>
+
 # Garmin Presentation Remote
 
 **Use your Garmin watch as a wireless presentation clicker.**
 Press a button on your wrist and the slide changes on your PC. It works with PowerPoint, Google Slides, Canva, PDF viewers and anything else that reacts to the arrow keys.
 
 ![Watch controls](docs/images/controls.png)
-
-> **Work in progress.** The PC relay and the watch app are tested. The Android app and the full chain (watch, phone, PC) are written but not tested yet.
 
 ## How it works
 
@@ -19,12 +21,14 @@ The watch cannot talk to a PC directly, so the phone sits in the middle.
 | Phone app | `phone-companion/` | Kotlin |
 | PC relay | `pc-relay/` | Python (Flask, pyautogui) |
 
+The whole chain (watch, phone, PC) has been tested end to end with PowerPoint on a Forerunner 165 and an Android phone.
+
 ## Controls
 
 | Input | Action |
 |---|---|
-| **UP** button | Previous slide |
-| **DOWN** button | Next slide |
+| **UP** button | Next slide |
+| **DOWN** button | Previous slide |
 | **START** button | First slide |
 | **BACK** button, short press | Last slide |
 | **BACK** button, hold 0.7 s | Exit the watch app |
@@ -33,6 +37,8 @@ The watch cannot talk to a PC directly, so the phone sits in the middle.
 | Swipe left / right | Next / previous slide |
 
 The **LIGHT** button is reserved by the watch and cannot be used by apps.
+
+Want the buttons the other way round? Swap the two commands in `onKey()` in [`SlideRemoteDelegate.mc`](watch-app/source/SlideRemoteDelegate.mc).
 
 ## Compatibility
 
@@ -56,7 +62,7 @@ The screen is drawn on pure black, so unused OLED pixels stay off.
 
 ## Setup
 
-**You need:** a Garmin Forerunner 165, an Android phone with Garmin Connect, and a Windows PC on the same Wi-Fi as the phone.
+**You need:** a Garmin Forerunner 165, an Android phone (8.0 or newer) with Garmin Connect, and a Windows PC on the same Wi-Fi as the phone.
 
 **1. Watch app.** Install the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) and the Forerunner 165 device, then build and copy the result to the watch's `GARMIN\Apps` folder over USB:
 
@@ -64,7 +70,9 @@ The screen is drawn on pure black, so unused OLED pixels stay off.
 monkeyc -f watch-app/monkey.jungle -o SlideRemote.prg -y developer_key.der -d fr165
 ```
 
-**2. Phone app.** Open `phone-companion/` in Android Studio and run it on your phone.
+`developer_key.der` is your own Connect IQ developer key. Keep it outside the repository.
+
+**2. Phone app.** Open `phone-companion/` in Android Studio and run it on your phone. The labels in the app are in Spanish for now.
 
 **3. PC relay.**
 
@@ -73,9 +81,20 @@ pip install -r pc-relay/requirements.txt
 python pc-relay/relay.py
 ```
 
-**4. Connect.** Open the phone app, type your PC's IP address (find it with `ipconfig`), tap **Save IP**, then open **SlideRemote** on the watch.
+**4. Connect.** Open the phone app, type your PC's IP address (find it with `ipconfig`), tap **Guardar IP** (save), then open **SlideRemote** on the watch. Use the app's *Anterior / Siguiente* buttons to test the phone-to-PC link without the watch.
 
 The watch app id in `watch-app/manifest.xml` must match `WATCH_APP_ID` in the phone app's `MainActivity.kt`.
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Phone says it cannot reach the PC (`SocketTimeoutException`) | Phone and PC must be on the same Wi-Fi. Allow Python through the Windows firewall for **private networks**. Some routers block devices from talking to each other ("AP isolation"); turn it off or use your phone's hotspot. |
+| Phone app cannot find the watch | The watch must be paired in Garmin Connect, with Bluetooth on. Tap **Buscar el reloj de nuevo**. |
+| Watch buttons do nothing | Keep the phone app open in the foreground, and make sure the relay is running. |
+| The slide does not change | Click your presentation window so it has focus before pressing a button. |
+| IP address changed | The router can hand out a new IP. Check it again with `ipconfig` and save it in the phone app. |
+| Samsung phone: USB debugging is greyed out | Turn off **Auto Blocker** (Settings, Security and privacy) while you install the app. |
 
 ## Limitations
 
