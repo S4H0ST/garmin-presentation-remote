@@ -10,6 +10,8 @@
          Android blocks by default for apps targeting API 28+. -->
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="SlideRemote"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault">

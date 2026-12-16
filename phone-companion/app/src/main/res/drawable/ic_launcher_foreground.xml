@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slide Remote logo, same design as the watch app's launcher icon:
+     red "previous" triangle, green "next" triangle, orange "exit" bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Previous (left) -->
+    <path
+        android:fillColor="#E24B4A"
+        android:pathData="M25.2,47 L47.5,26.6 L47.5,68 z" />
+
+    <!-- Next (right) -->
+    <path
+        android:fillColor="#639922"
+        android:pathData="M60.7,26.6 L83,47 L60.7,68 z" />
+
+    <!-- Exit bar -->
+    <path
+        android:fillColor="#EF9F27"
+        android:pathData="M46.3,72.9 h15.4 v8.1 h-15.4 z" />
+</vector>
