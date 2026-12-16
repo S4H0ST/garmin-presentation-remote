@@ -59,7 +59,7 @@ class MainActivity : Activity() {
 
     private val sdkListener = object : ConnectIQ.ConnectIQListener {
         override fun onInitializeError(errStatus: ConnectIQ.IQSdkErrorStatus) {
-            setWatchStatus("Garmin SDK initialization error: ${errStatus.name}")
+            setWatchStatus("Error al iniciar el SDK de Garmin: ${errStatus.name}", Level.ERROR)
         }
 
         override fun onSdkReady() {
@@ -67,12 +67,12 @@ class MainActivity : Activity() {
         }
 
         override fun onSdkShutDown() {
-            setWatchStatus("Garmin SDK shut down")
+            setWatchStatus("SDK de Garmin detenido", Level.ERROR)
         }
     }
 
     private fun initSdk() {
-        setWatchStatus("Starting Garmin SDK...")
+        setWatchStatus("Iniciando SDK de Garmin...", Level.WARN)
         val ciq = ConnectIQ.getInstance(this, ConnectIQ.IQConnectType.WIRELESS)
         connectIQ = ciq
         ciq.initialize(this, true, sdkListener)
@@ -85,16 +85,18 @@ class MainActivity : Activity() {
         } catch (e: InvalidStateException) {
             emptyList()
         } catch (e: ServiceUnavailableException) {
-            setWatchStatus("Garmin Connect Mobile is unavailable. Install or update it.")
+            setWatchStatus("Garmin Connect no está disponible. Instálalo o actualízalo.", Level.ERROR)
             return
         }
 
         if (devices.isEmpty()) {
-            setWatchStatus("No watch is paired in Garmin Connect Mobile.")
+            setWatchStatus("No hay ningún reloj vinculado en Garmin Connect.", Level.ERROR)
             return
         }
 
         val names = StringBuilder()
+        var connected = false
+        var failed = false
         for (device in devices) {
             try {
                 val app = IQApp(WATCH_APP_ID)
@@ -103,13 +105,26 @@ class MainActivity : Activity() {
                     handleWatchMessage(message)
                 }
                 val status = ciq.getDeviceStatus(device)
-                names.append("${device.friendlyName}: ${status?.name ?: "?"}\n")
+                if (status == IQDevice.IQDeviceStatus.CONNECTED) connected = true
+                val label = when (status) {
+                    IQDevice.IQDeviceStatus.CONNECTED -> "Conectado"
+                    IQDevice.IQDeviceStatus.NOT_CONNECTED -> "No conectado"
+                    IQDevice.IQDeviceStatus.NOT_PAIRED -> "No vinculado"
+                    else -> "Estado desconocido"
+                }
+                names.append("${device.friendlyName}: $label\n")
             } catch (e: Exception) {
                 // InvalidStateException / ServiceUnavailableException from the SDK.
-                names.append("${device.friendlyName}: SDK error (${e.javaClass.simpleName})\n")
+                failed = true
+                names.append("${device.friendlyName}: error del SDK (${e.javaClass.simpleName})\n")
             }
         }
-        setWatchStatus("Listening to:\n$names".trim())
+        val level = when {
+            connected -> Level.OK
+            failed -> Level.ERROR
+            else -> Level.WARN
+        }
+        setWatchStatus("Reloj: ${names.toString().trim()}", level)
     }
 
     // ----------------------------------------------------------- messages
@@ -119,10 +134,10 @@ class MainActivity : Activity() {
         val action = extractAction(message)
         if (action == null) {
             Log.w(TAG, "watch message has no recognizable action: $message")
-            runOnUiThread { lastMessage.text = "Unrecognized message: $message" }
+            runOnUiThread { lastMessage.text = "Mensaje no reconocido: $message" }
             return
         }
-        runOnUiThread { lastMessage.text = "Last from watch: $action" }
+        runOnUiThread { lastMessage.text = "Último del reloj: $action" }
         sendToPc(action)
     }
 
@@ -144,7 +159,7 @@ class MainActivity : Activity() {
     private fun sendToPc(action: String) {
         val ip = ipInput.text.toString().trim()
         if (ip.isEmpty()) {
-            setPcStatus("PC IP address missing")
+            setPcStatus("Falta la dirección IP del PC", Level.WARN)
             return
         }
         worker.execute {
@@ -160,57 +175,139 @@ class MainActivity : Activity() {
                 val code = conn.responseCode
                 conn.disconnect()
                 val ms = System.currentTimeMillis() - started
-                setPcStatus(if (code == 200) "PC: $action OK ($ms ms)" else "PC replied HTTP $code")
+                if (code == 200) setPcStatus("PC: $action enviado ($ms ms)", Level.OK)
+                else setPcStatus("El PC respondió HTTP $code", Level.ERROR)
             } catch (e: Exception) {
                 Log.w(TAG, "failed to send to PC", e)
-                setPcStatus("Could not reach PC ($ip): ${e.javaClass.simpleName}")
+                setPcStatus("No se pudo conectar con el PC ($ip): ${e.javaClass.simpleName}", Level.ERROR)
             }
         }
     }
 
     // ----------------------------------------------------------------- UI
 
-    private fun setWatchStatus(text: String) = runOnUiThread { watchStatus.text = text }
-    private fun setPcStatus(text: String) = runOnUiThread { pcStatus.text = text }
+    private enum class Level(val color: Int) {
+        OK(0xFF2E9E5B.toInt()), WARN(0xFFF08C00.toInt()), ERROR(0xFFD93025.toInt())
+    }
+
+    /** "● text" with a coloured dot: green = OK, orange = waiting, red = error. */
+    private fun withDot(text: String, level: Level): CharSequence {
+        val s = android.text.SpannableString("● $text")
+        s.setSpan(
+            android.text.style.ForegroundColorSpan(level.color), 0, 1,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return s
+    }
+
+    private fun setWatchStatus(text: String, level: Level = Level.WARN) =
+        runOnUiThread { watchStatus.text = withDot(text, level) }
+
+    private fun setPcStatus(text: String, level: Level = Level.WARN) =
+        runOnUiThread { pcStatus.text = withDot(text, level) }
 
     private fun buildUi() {
-        val pad = (16 * resources.displayMetrics.density).toInt()
+        val d = resources.displayMetrics.density
+        fun dp(v: Int) = (v * d).toInt()
+        val pad = dp(16)
+
+        fun bg(color: Int, radius: Int = 16) = android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+        }
+        fun card() = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = bg(0xFFF2F4F7.toInt())
+            setPadding(pad, pad, pad, pad)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+        }
+        fun title(t: String) = TextView(this).apply {
+            text = t
+            textSize = 13f
+            setTextColor(0xFF5B6573.toInt())
+            setPadding(0, 0, 0, dp(6))
+        }
+        fun body(t: String) = TextView(this).apply {
+            text = t
+            textSize = 16f
+            setTextColor(0xFF1B1F24.toInt())
+            setPadding(0, dp(2), 0, dp(2))
+        }
+        fun bigButton(label: String, color: Int, onClick: () -> Unit) = Button(this).apply {
+            text = label
+            isAllCaps = false
+            textSize = 17f
+            setTextColor(0xFFFFFFFF.toInt())
+            background = bg(color, 14)
+            minimumHeight = dp(56)
+            setOnClickListener { onClick() }
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad * 2, pad, pad)
+            setBackgroundColor(0xFFFFFFFF.toInt())
         }
 
-        watchStatus = TextView(this).apply { text = "Watch: ..." }
-        lastMessage = TextView(this).apply { text = "Last from watch: (nothing yet)" }
-        pcStatus = TextView(this).apply { text = "PC: (nothing sent)" }
+        root.addView(TextView(this).apply {
+            text = "Slide Remote"
+            textSize = 24f
+            setTextColor(0xFF1B1F24.toInt())
+            setPadding(0, 0, 0, dp(12))
+        })
 
-        val ipLabel = TextView(this).apply { text = "PC IP address (relay, port $RELAY_PORT):" }
-        ipInput = EditText(this).apply { hint = "192.168.1.xx" }
-        val save = Button(this).apply {
-            text = "Save IP"
-            setOnClickListener {
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                    .putString(KEY_PC_IP, ipInput.text.toString().trim()).apply()
-                setPcStatus("IP saved")
+        // Status card
+        watchStatus = body("")
+        lastMessage = body("Último del reloj: (nada todavía)")
+        pcStatus = body("")
+        watchStatus.text = withDot("Reloj: buscando...", Level.WARN)
+        pcStatus.text = withDot("PC: sin enviar nada todavía", Level.WARN)
+        root.addView(card().apply {
+            addView(title("ESTADO"))
+            addView(watchStatus); addView(lastMessage); addView(pcStatus)
+        })
+
+        // PC address card
+        ipInput = EditText(this).apply {
+            hint = "192.168.1.xx (IP del PC)"
+            setSingleLine()
+            // Explicit colours: the theme's default text colour is white,
+            // which is unreadable on the light card.
+            setTextColor(0xFF1B1F24.toInt())
+            setHintTextColor(0xFF8A94A3.toInt())
+        }
+        val save = bigButton("Guardar IP", 0xFF2E6BE6.toInt()) {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(KEY_PC_IP, ipInput.text.toString().trim()).apply()
+            setPcStatus("IP guardada", Level.OK)
+        }
+        root.addView(card().apply {
+            addView(title("DIRECCIÓN DEL PC (relay, puerto $RELAY_PORT)"))
+            addView(ipInput)
+            addView(save, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) })
+        })
+
+        // Test card
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val half = { left: Boolean ->
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (left) marginEnd = dp(6) else marginStart = dp(6)
             }
         }
+        row.addView(bigButton("Anterior", 0xFF5B6573.toInt()) { sendToPc("prev") }, half(true))
+        row.addView(bigButton("Siguiente", 0xFF2E6BE6.toInt()) { sendToPc("next") }, half(false))
+        root.addView(card().apply {
+            addView(title("PRUEBA MÓVIL → PC (sin el reloj)"))
+            addView(row)
+        })
 
-        val testLabel = TextView(this).apply { text = "Test phone -> PC without the watch:" }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for ((label, action) in listOf("Previous" to "prev", "Next" to "next")) {
-            row.addView(Button(this).apply {
-                text = label
-                setOnClickListener { sendToPc(action) }
-            })
-        }
-        val reload = Button(this).apply {
-            text = "Search for the watch again"
-            setOnClickListener { registerWithWatches() }
-        }
+        root.addView(bigButton("Buscar el reloj de nuevo", 0xFF3A8F5C.toInt()) { registerWithWatches() })
 
-        for (v in listOf(watchStatus, lastMessage, pcStatus, ipLabel, ipInput, save, testLabel, row, reload)) {
-            root.addView(v)
-        }
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
