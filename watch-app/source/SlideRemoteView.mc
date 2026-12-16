@@ -28,7 +28,7 @@ class SlideRemoteView extends WatchUi.View {
     private var _lastAction as String = "";
     // Set to false to hide the small grey diagnostics line (it shows which
     // input handler fired, e.g. "onKey 13" or "onTap 200,150").
-    private const SHOW_DEBUG = true;
+    private const SHOW_DEBUG = false;
 
     private var _debug as String = "";
 
