@@ -10,8 +10,8 @@ import Toybox.Timer;
 // onSelect(), which made any tap behave like "next" and hid the tap
 // coordinates we need for the on-screen buttons.
 //
-//   UP                 -> "prev"   (previous slide)
-//   DOWN               -> "next"   (next slide)
+//   UP                 -> "next"   (next slide)
+//   DOWN               -> "prev"   (previous slide)
 //   START              -> "first"  (jump to first slide)
 //   BACK  short press  -> "last"   (jump to last slide)
 //   BACK  held 700ms   -> exit this watch app (and send "exit")
@@ -36,10 +36,10 @@ class SlideRemoteDelegate extends WatchUi.InputDelegate {
         _view.setDebug("onKey " + key);
 
         if (key == WatchUi.KEY_UP) {
-            sendCommand("prev");
+            sendCommand("next");
             return true;
         } else if (key == WatchUi.KEY_DOWN) {
-            sendCommand("next");
+            sendCommand("prev");
             return true;
         } else if (key == WatchUi.KEY_ENTER) {
             sendCommand("first");
