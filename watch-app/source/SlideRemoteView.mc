@@ -8,7 +8,7 @@ import Toybox.Timer;
 // (pixels physically off), everything else drawn as vectors (no PNG
 // assets). Layout (kept in sync with SlideRemoteDelegate's tap zones):
 //
-//   [first]                                   [last]
+//   [vol -]                                   [vol +]
 //              <red tri> | <green tri>
 //                    [orange exit]
 //
@@ -21,7 +21,7 @@ class SlideRemoteView extends WatchUi.View {
     private const PREV_COLOR = Graphics.COLOR_RED;
     private const NEXT_COLOR = Graphics.COLOR_GREEN;
     private const EXIT_COLOR = Graphics.COLOR_ORANGE;
-    private const FIRST_LAST_COLOR = 0x777777; // dim gray, deliberately subtle
+    private const VOLUME_COLOR = 0x777777; // dim gray, deliberately subtle
     private const LINE_COLOR = Graphics.COLOR_WHITE;
     private const FLASH_COLOR = Graphics.COLOR_WHITE;
 
@@ -73,13 +73,12 @@ class SlideRemoteView extends WatchUi.View {
         // Exit button sits well below the arrows/line, clearly outside it.
         drawExitButton(dc, midX, h - 44, colorFor("exit", EXIT_COLOR));
 
-        // Tiny "skip to first/last slide" buttons, placed along the
-        // diagonal so they stay inside the FR165's round bezel (see
-        // SlideRemoteLayout) instead of getting clipped at a hardcoded
-        // screen corner.
+        // Tiny volume "-" / "+" buttons, placed along the diagonal so they
+        // stay inside the FR165's round bezel (see SlideRemoteLayout)
+        // instead of getting clipped at a hardcoded screen corner.
         var cornerOffset = SlideRemoteLayout.cornerOffset(w, h);
-        drawFirstButton(dc, midX - cornerOffset, midY - cornerOffset, colorFor("first", FIRST_LAST_COLOR));
-        drawLastButton(dc, midX + cornerOffset, midY - cornerOffset, colorFor("last", FIRST_LAST_COLOR));
+        drawVolumeDown(dc, midX - cornerOffset, midY - cornerOffset, colorFor("voldown", VOLUME_COLOR));
+        drawVolumeUp(dc, midX + cornerOffset, midY - cornerOffset, colorFor("volup", VOLUME_COLOR));
     }
 
     private function colorFor(action as String, normalColor as Number) as Number {
@@ -123,26 +122,17 @@ class SlideRemoteView extends WatchUi.View {
         dc.fillRoundedRectangle(cx - 8, cy - 8, 16, 16, 3);
     }
 
-    // "Skip to first slide": a short bar + small left-pointing triangle.
-    private function drawFirstButton(dc as Graphics.Dc, cx as Number, cy as Number, color as Number) as Void {
+    // Volume down: a minus sign.
+    private function drawVolumeDown(dc as Graphics.Dc, cx as Number, cy as Number, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(cx - 7, cy - 6, 2, 12);
-        dc.fillPolygon([
-            [cx + 6, cy - 6],
-            [cx - 3, cy],
-            [cx + 6, cy + 6]
-        ]);
+        dc.fillRectangle(cx - 8, cy - 1, 16, 3);
     }
 
-    // "Skip to last slide": mirror of the above.
-    private function drawLastButton(dc as Graphics.Dc, cx as Number, cy as Number, color as Number) as Void {
+    // Volume up: a plus sign.
+    private function drawVolumeUp(dc as Graphics.Dc, cx as Number, cy as Number, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(cx + 5, cy - 6, 2, 12);
-        dc.fillPolygon([
-            [cx - 6, cy - 6],
-            [cx + 3, cy],
-            [cx - 6, cy + 6]
-        ]);
+        dc.fillRectangle(cx - 8, cy - 1, 16, 3);
+        dc.fillRectangle(cx - 1, cy - 8, 3, 16);
     }
 
     // Called by the delegate right after a command is sent/tapped, so

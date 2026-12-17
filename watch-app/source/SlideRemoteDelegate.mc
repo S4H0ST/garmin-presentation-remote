@@ -12,12 +12,12 @@ import Toybox.Timer;
 //
 //   UP                 -> "next"   (next slide)
 //   DOWN               -> "prev"   (previous slide)
-//   START              -> "first"  (jump to first slide)
-//   BACK  short press  -> "last"   (jump to last slide)
+//   START              -> "volup"   (PC volume up)
+//   BACK  short press  -> "voldown" (PC volume down)
 //   BACK  held 700ms   -> exit this watch app (and send "exit")
 //   swipe left/right   -> "next" / "prev"
 //   tap                -> zone based, see hitTest (arrows, orange exit
-//                         square = Esc, small first/last icons)
+//                         square = Esc, small volume -/+ icons)
 //
 // The LIGHT button is reserved by the watch firmware (backlight) and is
 // not delivered to apps, so it cannot be used here.
@@ -42,7 +42,7 @@ class SlideRemoteDelegate extends WatchUi.InputDelegate {
             sendCommand("prev");
             return true;
         } else if (key == WatchUi.KEY_ENTER) {
-            sendCommand("first");
+            sendCommand("volup");
             return true;
         } else if (key == WatchUi.KEY_ESC) {
             // Handled in onKeyPressed/onKeyReleased (short vs. held).
@@ -70,7 +70,7 @@ class SlideRemoteDelegate extends WatchUi.InputDelegate {
                 _holdTimer.stop();
                 _holdTimer = null;
                 _view.setDebug("BACK short");
-                sendCommand("last");
+                sendCommand("voldown");
             }
             return true;
         }
@@ -120,10 +120,10 @@ class SlideRemoteDelegate extends WatchUi.InputDelegate {
         var cornerOffset = SlideRemoteLayout.cornerOffset(w, h);
 
         if (withinRadius(x, y, midX - cornerOffset, midY - cornerOffset, 18)) {
-            return "first";
+            return "voldown";
         }
         if (withinRadius(x, y, midX + cornerOffset, midY - cornerOffset, 18)) {
-            return "last";
+            return "volup";
         }
         if (withinRadius(x, y, midX, h - 44, 16)) {
             return "exit";
