@@ -19,8 +19,8 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Companion app: receives "next" / "prev" / "first" / "last" / "exit"
- * messages from the SlideRemote watch app (through Garmin Connect Mobile)
+ * Companion app: receives "next" / "prev" / "first" / "last" / "exit" /
+ * "volup" / "voldown" messages from the SlideRemote watch app (through Garmin Connect Mobile)
  * and forwards each one to the relay running on the PC over HTTP.
  *
  * Keep this app open in the foreground while presenting: the screen is
@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         private const val RELAY_PORT = 8765
         private const val PREFS = "slideremote_prefs"
         private const val KEY_PC_IP = "pc_ip"
-        private val VALID_ACTIONS = setOf("next", "prev", "first", "last", "exit")
+        private val VALID_ACTIONS = setOf("next", "prev", "first", "last", "exit", "volup", "voldown")
     }
 
     private var connectIQ: ConnectIQ? = null
