@@ -1,17 +1,18 @@
 """
 SlideRemote relay.
 
-Receives `POST /command {"action": "next" | "prev" | "first" | "last" | "exit"}`
-from the Android companion app and simulates the matching key press, so a
-PowerPoint presentation that is running in Slide Show mode (and has keyboard
-focus) is controlled from the watch.
+Receives `POST /command {"action": ...}` from the Android companion app and
+simulates the matching key press, so a PowerPoint presentation that is running
+in Slide Show mode (and has keyboard focus) is controlled from the watch.
 
 Mapping:
-    next  -> Right arrow   (next slide)
-    prev  -> Left arrow    (previous slide)
-    first -> Home          (first slide)
-    last  -> End           (last slide)
-    exit  -> Esc           (leave Slide Show mode)
+    next    -> Right arrow   (next slide)
+    prev    -> Left arrow    (previous slide)
+    first   -> Home          (first slide)
+    last    -> End           (last slide)
+    exit    -> Esc           (leave Slide Show mode)
+    volup   -> Volume up     (PC volume, about 10%)
+    voldown -> Volume down   (PC volume, about 10%)
 
 Requirements:
     pip install flask pyautogui
@@ -39,6 +40,15 @@ KEY_MAP = {
     "first": "home",
     "last": "end",
     "exit": "esc",
+    "volup": "volumeup",
+    "voldown": "volumedown",
+}
+
+# Windows changes the volume by 2% per key press, so repeat it a few times
+# to make each button press noticeable (about 10%).
+PRESSES = {
+    "volup": 5,
+    "voldown": 5,
 }
 
 
@@ -51,7 +61,7 @@ def command():
     if key is None:
         return jsonify({"ok": False, "error": f"unknown action: {action}"}), 400
 
-    pyautogui.press(key)
+    pyautogui.press(key, presses=PRESSES.get(action, 1))
     return jsonify({"ok": True, "action": action, "key": key})
 
 
