@@ -29,12 +29,15 @@ The whole chain (watch, phone, PC) has been tested end to end with PowerPoint on
 |---|---|
 | **UP** button | Next slide |
 | **DOWN** button | Previous slide |
-| **START** button | First slide |
-| **BACK** button, short press | Last slide |
+| **START** button | PC volume up |
+| **BACK** button, short press | PC volume down |
 | **BACK** button, hold 0.7 s | Exit the watch app |
 | Tap red / green arrow | Previous / next slide |
+| Tap **−** / **+** icons (top of the screen) | PC volume down / up |
 | Tap orange square | Exit the slide show (`Esc`) |
 | Swipe left / right | Next / previous slide |
+
+Each volume press changes the PC volume by about 10 %. The relay also understands `first` and `last` (jump to the first or last slide) if you want to map them to other buttons.
 
 The **LIGHT** button is reserved by the watch and cannot be used by apps.
 
@@ -42,7 +45,7 @@ Want the buttons the other way round? Swap the two commands in `onKey()` in [`Sl
 
 ## Compatibility
 
-The relay presses keys (`Left`, `Right`, `Home`, `End`, `Esc`) in whichever window has focus, so click your presentation window first.
+The relay presses keys (`Left`, `Right`, `Esc` and the Windows volume keys) in whichever window has focus, so click your presentation window first.
 
 | Program | Status |
 |---|---|
